@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная | Доска объявлений</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <style>
+        .card-img-top {
+            height: 220px;
+            object-fit: cover; /* Картинка будет заполнять область без искажения пропорций */
+        }
+        .no-image-placeholder {
+            height: 220px;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-5 shadow-sm">
+        <div class="container my-3 text-end">
+            <a href="{% url 'show_users' %}" class="btn btn-outline-primary shadow-sm">
+            <i class="bi bi-people-fill"></i> Посмотреть список пользователей
+            </a>
+        </div>
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'index' %}">БордОбъявлений</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'index' %}">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/" target="_blank">Админ панель</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col text-center">
+                <h1 class="display-5 fw-bold text-dark">Актуальные объявления</h1>
+                <p class="text-muted">Добро пожаловать! Здесь вы найдете лучшие предложения.</p>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for bb in bbs %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 transition-all">
+
+                        {% if bb.image %}
+                            <img src="{{ bb.image.url }}" class="card-img-top" alt="{{ bb.title }}">
+                        {% else %}
+                            <div class="no-image-placeholder">
+                                <div class="text-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-image text-secondary mb-2" viewBox="0 0 16 16">
+                                        <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                                        <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                                    </svg>
+                                    <div>Изображение отсутствует</div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold text-truncate">{{ bb.title }}</h5>
+
+                            <p class="card-text text-muted flex-grow-1">
+                                {{ bb.content|default:"Описание отсутствует."|truncatewords:15 }}
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="fs-5 fw-bold text-success">
+                                    {% if bb.price %}
+                                        {{ bb.price }} тенге
+                                    {% else %}
+                                        Цена не указана
+                                    {% endif %}
+                                </span>
+                                <small class="text-muted small">{{ bb.published|date:"d.m.Y" }}</small>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-white border-top-0 p-3">
+                            <a href="{% url 'detail' pk=bb.pk %}" class="btn btn-primary w-100">
+                                Посмотреть детали
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center my-5">
+                    <div class="alert alert-info py-4 shadow-sm" role="alert">
+                        <h4 class="alert-heading fw-bold">Список объявлений пуст!</h4>
+                        <p class="mb-0">Добавьте объявления через <a href="/admin/" class="alert-link" target="_blank">панель администратора</a>, чтобы они отобразились здесь.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0 small">&copy; 2026 БордОбъявлений. Практическая работа № 37.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <div class="container my-4 p-3 bg-white rounded shadow-sm">
+    <h3 class="h5 border-bottom pb-2 mb-3 text-secondary">Список пользователей системы (из Context Processor):</h3>
+    <ul class="list-group list-group-flush">
+        {% for u in all_users %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ u.username }}</strong>
+                    <span class="text-muted small">({{ u.email|default:"email не указан" }})</span>
+                </div>
+                {% if u.is_superuser %}
+                    <span class="badge bg-danger rounded-pill">Суперпользователь</span>
+                {% elif u.is_staff %}
+                    <span class="badge bg-warning rounded-pill">Персонал</span>
+                {% else %}
+                    <span class="badge bg-secondary rounded-pill">Пользователь</span>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">Пользователи не найдены.</li>
+        {% endfor %}
+    </ul>
+</div>
+</body>
+</html>
