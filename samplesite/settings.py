@@ -126,21 +126,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
 
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-
-EMAIL_HOST_USER = 'aliyar2501@gmail.com'
-
-EMAIL_HOST_PASSWORD = 'yldc pmbw rxwd vgdj'
-
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-
-
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        # Указываем адрес запущенного Redis-сервера (по умолчанию порт 6379)
+        'LOCATION': 'redis://127.0.0.1:6379',
+        'OPTIONS': {
+            'db': '1', # Номер изолированной базы данных внутри Redis (от 0 до 15)
+        }
     }
 }

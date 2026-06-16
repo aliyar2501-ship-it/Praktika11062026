@@ -94,3 +94,47 @@ def send_to_evgenii(request):
 
     except Exception as e:
         return HttpResponse(f"<h2>Ошибка при отправке: {e}</h2>")
+
+
+from django.shortcuts import render
+from django.core.cache import cache
+from .models import Task
+import time
+
+
+def cached_task_list(request):
+    # Пытаемся достать готовый список задач из Redis по ключу
+    tasks = cache.get('redis_tasks_key')
+
+    if not tasks:
+        # Если в Redis ничего нет (кэш пуст или просрочен), берем данные из БД
+        tasks = list(Task.objects.all())
+
+        # Имитируем тяжелый/долгий запрос к базе данных
+        time.sleep(2)
+
+        # Записываем данные в Redis под ключом на 5 минут (300 секунд)
+        cache.set('redis_tasks_key', tasks, 300)
+        print("Данные взяты из БД и сохранены в Redis!")
+    else:
+        print("Данные успешно извлечены напрямую из Redis!")
+
+    return render(request, 'bboard/task_list.html', {'tasks': tasks})
+
+
+from django.shortcuts import render
+from django.utils.cache import patch_response_headers
+from .models import Task
+
+
+def client_cached_view(request):
+    tasks = Task.objects.all()
+
+    # Формируем стандартный HTTP-ответ
+    response = render(request, 'bboard/task_list.html', {'tasks': tasks})
+
+    # Настраиваем кэширование на стороне КЛИЕНТА (браузера) на 60 секунд.
+    # Функция добавит заголовки Cache-Control (max-age=60) и Expires.
+    patch_response_headers(response, cache_timeout=60)
+
+    return response
